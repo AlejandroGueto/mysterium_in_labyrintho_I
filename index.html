@@ -119,6 +119,20 @@
                 scroll-behavior: auto !important;
             }
         }
+        #introStage h1 { font-size: clamp(1.7rem, 11vw, 8rem); }
+        #gameHeader, #gameHeader > div:last-child { flex-wrap: wrap; gap: 1rem; }
+        #gameHeader > div, #gameStage > div { min-width: 0; max-width: 100%; }
+        #displayTeamName, #gameStage { overflow-wrap: anywhere; }
+        @media (max-width: 767px) {
+            #introStage .p-10, #gameStage .p-10, #gameStage .p-12 { padding: 1.15rem; }
+            #introStage .px-20, #introStage #teamName { padding: 1rem .5rem; font-size: 1rem; }
+            #introStage span { font-size: 1rem; letter-spacing: .3em; }
+            #gameHeader, #gameHeader > div:last-child { justify-content: center; }
+            #gameHeader button, #gameHeader > div:last-child > div { padding: .75rem; }
+            #timerDisplay { font-size: 1.5rem; }
+            #gameStage .candado-input { width: 2.8rem; height: 3.6rem; font-size: 1.6rem; }
+            #gameStage .greek-display { font-size: 1.4rem; }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8 flex flex-col items-center">
