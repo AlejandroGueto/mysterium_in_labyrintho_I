@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ΤΟ ΤΟΥ ΛΑΒΥΡΙΝΘΟΥ ΜΥΣΤΗΡΙΟΝ</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,900&display=swap" rel="stylesheet">
     <style>
         :root { --gold: #fbbf24; --gold-dark: #b45309; --sky: #0ea5e9; --egean: #082f49; --pergamino: #fdf6e3; --ariadna: #ef4444; }
@@ -104,6 +104,21 @@
             100% { background-color: transparent; }
         }
         .flash-gold { animation: divineFlash 0.8s ease-out; }
+    </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8 flex flex-col items-center">
@@ -230,7 +245,7 @@
                 <button onclick="validateBlock1()" class="w-full py-6 bg-cyan-600 hover:bg-cyan-500 text-white font-black rounded-3xl uppercase tracking-widest shadow-xl text-xl">Desbloquear Camino</button>
             </div>
 
-            <div id="block2" class="bg-slate-900/80 border-l-8 border-emerald-500 p-10 rounded-[2rem] shadow-2xl opacity-30 pointer-events-none space-y-8 backdrop-blur-md transition-all">
+            <div id="block2" inert class="bg-slate-900/80 border-l-8 border-emerald-500 p-10 rounded-[2rem] shadow-2xl opacity-30 pointer-events-none space-y-8 backdrop-blur-md transition-all">
                 <h3 class="text-3xl text-emerald-400 font-cinzel uppercase tracking-tighter">Nivel II: La Fiera</h3>
                 <div class="space-y-6">
                     <label class="text-emerald-400 block uppercase font-black text-xs tracking-widest">1. Analizad "ἤγαγον":</label>
@@ -251,7 +266,7 @@
                 <button onclick="validateBlock2()" class="w-full py-6 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-3xl uppercase tracking-widest shadow-xl text-xl">Siguiente Estancia</button>
             </div>
 
-            <div id="block3" class="bg-slate-900/80 border-l-8 border-red-500 p-10 rounded-[2rem] shadow-2xl opacity-30 pointer-events-none space-y-8 backdrop-blur-md transition-all">
+            <div id="block3" inert class="bg-slate-900/80 border-l-8 border-red-500 p-10 rounded-[2rem] shadow-2xl opacity-30 pointer-events-none space-y-8 backdrop-blur-md transition-all">
                 <h3 class="text-3xl text-red-400 font-cinzel uppercase tracking-tighter">Nivel III: Huida</h3>
                 <div class="space-y-6">
                     <label class="text-red-400 block uppercase font-black text-xs tracking-widest">1. Helenismos: El "nictálope" tiene relación con:</label>
@@ -500,12 +515,26 @@
 
         let activeTeam = "";
         let timerInterval;
+        let gameDeadline = 0;
+        function remainingSeconds() {
+            return Math.max(0, Math.ceil((gameDeadline - Date.now()) / 1000));
+        }
+
+        function hasTime() {
+            if (!gameDeadline) return false;
+            if (remainingSeconds() > 0) return true;
+            clearInterval(timerInterval);
+            endGame(false);
+            return false;
+        }
+
         let timeRemaining = 3300; 
         let points = 0;
+        let activeBlock = 1;
         let currentActiveWord = null;
 
         window.onload = () => { 
-            lucide.createIcons(); 
+            window.lucide?.createIcons(); 
             initDust(); 
             document.getElementById('teamName').addEventListener('keypress', function (e) { 
                 if (e.key === 'Enter') startGame(); 
@@ -531,7 +560,7 @@
             toastIcon.setAttribute('data-lucide', isSuccess ? 'zap' : 'alert-triangle');
             toast.style.borderColor = isSuccess ? 'var(--gold)' : 'var(--ariadna)';
             toast.classList.add('show');
-            lucide.createIcons();
+            window.lucide?.createIcons();
             setTimeout(() => toast.classList.remove('show'), 3500);
         }
 
@@ -551,9 +580,11 @@
 
             injectTexts();
 
+            gameDeadline = Date.now() + timeRemaining * 1000;
+            clearInterval(timerInterval);
             timerInterval = setInterval(() => {
-                timeRemaining--;
-                if (timeRemaining < 0) { endGame(false); return; }
+                timeRemaining = remainingSeconds();
+                if (timeRemaining <= 0) { endGame(false); return; }
                 let m = Math.floor(timeRemaining / 60);
                 let s = timeRemaining % 60;
                 document.getElementById('timerDisplay').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
@@ -652,12 +683,14 @@
                     }
                 }
                 content.innerHTML = html;
-                lucide.createIcons();
+                window.lucide?.createIcons();
             }
             document.getElementById('oracle-drawer').classList.remove('translate-x-full');
         }
 
         function validateBlock1() {
+            if (activeBlock !== 1) return;
+            if (!hasTime()) return;
             const r1 = document.getElementById('p1-r1').value;
             const r2 = document.getElementById('p1-r2').value;
             const r3 = document.getElementById('p1-r3').value;
@@ -669,6 +702,8 @@
         }
 
         function validateBlock2() {
+            if (activeBlock !== 2) return;
+            if (!hasTime()) return;
             const r1 = document.getElementById('p2-r1').value;
             const r2 = document.getElementById('p2-r2').value;
             if (r1 === 'correct' && r2 === 'correct') {
@@ -679,6 +714,8 @@
         }
 
         function validateBlock3() {
+            if (activeBlock !== 3) return;
+            if (!hasTime()) return;
             const r1 = document.getElementById('p3-r1').value;
             const c1 = document.getElementById('c1').value;
             const c2 = document.getElementById('c2').value;
@@ -695,6 +732,9 @@
         }
 
         function nextLevel(num) {
+            activeBlock = num + 1;
+            document.querySelector(`#block${num} button`).disabled = true;
+            document.getElementById(`block${activeBlock}`).inert = false;
             const snd = document.getElementById('successSound');
             snd.volume = 0.5; snd.play().catch(e => {});
             
@@ -712,7 +752,11 @@
             const snd = document.getElementById('failSound');
             snd.volume = 0.5; snd.play().catch(e => {});
             
-            timeRemaining -= 60;
+            gameDeadline -= 60000;
+            timeRemaining = remainingSeconds();
+            document.getElementById('timerDisplay').innerText =
+                [Math.floor(timeRemaining / 60), timeRemaining % 60].map(n => String(n).padStart(2, '0')).join(':');
+            if (!hasTime()) return;
             const el = document.getElementById(id);
             el.classList.add('shake');
             setTimeout(() => el.classList.remove('shake'), 500);
@@ -723,6 +767,9 @@
         function toggleCulture() { document.getElementById('culture-drawer').classList.toggle('-translate-x-full'); }
 
         function endGame(victory) {
+            activeBlock = 0;
+            document.getElementById('bgMusic').pause();
+            gameDeadline = 0;
             clearInterval(timerInterval);
             document.getElementById('gameStage').classList.add('hidden-stage');
             document.getElementById('gameHeader').classList.add('hidden-stage');
